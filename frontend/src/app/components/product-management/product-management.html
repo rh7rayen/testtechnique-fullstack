@@ -1,0 +1,88 @@
+<div class="container">
+
+  <h2>Gestion des Produits</h2>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <form (ngSubmit)="onSubmit()" #productForm="ngForm" class="product-form">
+    <h3>{{ isEditMode ? 'Modifier le produit' : 'Ajouter un produit' }}</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="reference">Référence</label>
+        <input type="text" id="reference" name="reference" class="form-control"
+               [(ngModel)]="selectedProduct.reference" required maxlength="50">
+      </div>
+
+      <div class="form-group">
+        <label for="nomProduit">Nom du produit</label>
+        <input type="text" id="nomProduit" name="nomProduit" class="form-control"
+               [(ngModel)]="selectedProduct.nomProduit" required maxlength="150">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" class="form-control"
+                [(ngModel)]="selectedProduct.description" maxlength="500" rows="3"></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="prix">Prix unitaire HT</label>
+        <input type="number" id="prix" name="prix" class="form-control"
+               [(ngModel)]="selectedProduct.prixUnitaireHT" required min="0" step="0.01">
+      </div>
+
+      <div class="form-group">
+        <label for="quantite">Quantité en stock</label>
+        <input type="number" id="quantite" name="quantite" class="form-control"
+               [(ngModel)]="selectedProduct.quantiteEnStock" required min="0">
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">
+        {{ isEditMode ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Annuler</button>
+    </div>
+  </form>
+
+  <hr>
+
+  <!-- Liste des produits -->
+  <h3>Liste des produits</h3>
+  <table class="product-table">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Référence</th>
+        <th>Nom</th>
+        <th>Description</th>
+        <th>Prix HT</th>
+        <th>Stock</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let product of products">
+        <td>{{ product.id }}</td>
+        <td>{{ product.reference }}</td>
+        <td>{{ product.nomProduit }}</td>
+        <td>{{ product.description }}</td>
+        <td>{{ product.prixUnitaireHT | number:'1.2-2' }} €</td>
+        <td>{{ product.quantiteEnStock }}</td>
+        <td class="actions-cell">
+          <button class="btn btn-sm btn-warning" (click)="onEdit(product)">Modifier</button>
+          <button class="btn btn-sm btn-danger" (click)="onDelete(product.id)">Supprimer</button>
+        </td>
+      </tr>
+      <tr *ngIf="products.length === 0">
+        <td colspan="7" class="text-center">Aucun produit trouvé.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>

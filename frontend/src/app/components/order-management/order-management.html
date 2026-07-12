@@ -1,0 +1,112 @@
+<div class="container">
+
+  <h2>Gestion des Commandes</h2>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <form (ngSubmit)="onSubmit()" #orderForm="ngForm" class="order-form">
+    <h3>Nouvelle commande</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="numeroCommande">Numéro de commande</label>
+        <input type="text" id="numeroCommande" name="numeroCommande" class="form-control"
+               [(ngModel)]="newOrder.numeroCommande" required maxlength="50">
+      </div>
+
+      <div class="form-group">
+        <label for="client">Client</label>
+        <select id="client" name="client" class="form-control"
+                [(ngModel)]="newOrder.clientId" required>
+          <option [value]="0" disabled>-- Sélectionner un client --</option>
+          <option *ngFor="let client of clients" [value]="client.id">
+            {{ client.nom }} {{ client.prenomOuRaisonSociale }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <h4>Lignes de commande</h4>
+
+    <div class="order-line" *ngFor="let line of newOrder.orderLines; let i = index">
+      <div class="form-group">
+        <label>Produit</label>
+        <select class="form-control" name="product{{i}}" [(ngModel)]="line.productId" required>
+          <option [value]="0" disabled>-- Sélectionner un produit --</option>
+          <option *ngFor="let product of products" [value]="product.id">
+            {{ product.nomProduit }} ({{ product.prixUnitaireHT | number:'1.2-2' }} €)
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group qty-group">
+        <label>Quantité</label>
+        <input type="number" class="form-control" name="quantite{{i}}"
+               [(ngModel)]="line.quantite" required min="1">
+      </div>
+
+      <button type="button" class="btn btn-sm btn-danger" (click)="removeLine(i)">Retirer</button>
+    </div>
+
+    <button type="button" class="btn btn-secondary btn-add-line" (click)="addLine()">
+      + Ajouter une ligne
+    </button>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="orderForm.invalid">
+        Créer la commande
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Annuler</button>
+    </div>
+  </form>
+
+  <hr>
+
+  <!-- Liste des commandes -->
+  <h3>Liste des commandes</h3>
+  <table class="order-table">
+    <thead>
+      <tr>
+        <th>N° Commande</th>
+        <th>Client</th>
+        <th>Date</th>
+        <th>Statut</th>
+        <th>Total HT</th>
+        <th>Total TTC</th>
+        <th>Lignes</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let order of orders">
+        <td>{{ order.numeroCommande }}</td>
+        <td>{{ order.client?.nom }} {{ order.client?.prenomOuRaisonSociale }}</td>
+        <td>{{ order.dateCommande | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>
+          <span class="badge" [ngClass]="order.statut === 'Validée' ? 'badge-success' : 'badge-warning'">
+            {{ order.statut }}
+          </span>
+        </td>
+        <td>{{ order.totalHT | number:'1.2-2' }} €</td>
+        <td>{{ order.totalTTC | number:'1.2-2' }} €</td>
+        <td>
+          <ul class="lines-list">
+            <li *ngFor="let line of order.orderLines">
+              {{ line.product?.nomProduit }} x{{ line.quantite }}
+            </li>
+          </ul>
+        </td>
+        <td class="actions-cell">
+          <button class="btn btn-sm btn-warning" *ngIf="order.statut === 'Brouillon'"
+                  (click)="onValidate(order.id)">Valider</button>
+          <button class="btn btn-sm btn-danger" (click)="onDelete(order.id)">Supprimer</button>
+        </td>
+      </tr>
+      <tr *ngIf="orders.length === 0">
+        <td colspan="8" class="text-center">Aucune commande trouvée.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>

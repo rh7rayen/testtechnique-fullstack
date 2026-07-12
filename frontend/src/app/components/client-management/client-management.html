@@ -1,0 +1,88 @@
+<div class="container">
+
+  <h2>Gestion des Clients</h2>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <form (ngSubmit)="onSubmit()" #clientForm="ngForm" class="client-form">
+    <h3>{{ isEditMode ? 'Modifier le client' : 'Ajouter un client' }}</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" name="nom" class="form-control"
+               [(ngModel)]="selectedClient.nom" required maxlength="100">
+      </div>
+
+      <div class="form-group">
+        <label for="prenom">Prénom / Raison sociale</label>
+        <input type="text" id="prenom" name="prenom" class="form-control"
+               [(ngModel)]="selectedClient.prenomOuRaisonSociale" required maxlength="150">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" class="form-control"
+               [(ngModel)]="selectedClient.email" required email>
+      </div>
+
+      <div class="form-group">
+        <label for="telephone">Téléphone</label>
+        <input type="text" id="telephone" name="telephone" class="form-control"
+               [(ngModel)]="selectedClient.telephone" maxlength="20">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="adresse">Adresse</label>
+      <input type="text" id="adresse" name="adresse" class="form-control"
+             [(ngModel)]="selectedClient.adresse" maxlength="250">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="clientForm.invalid">
+        {{ isEditMode ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Annuler</button>
+    </div>
+  </form>
+
+  <hr>
+
+  <!-- Liste des clients -->
+  <h3>Liste des clients</h3>
+  <table class="client-table">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Nom</th>
+        <th>Prénom / Raison sociale</th>
+        <th>Email</th>
+        <th>Téléphone</th>
+        <th>Adresse</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let client of clients">
+        <td>{{ client.id }}</td>
+        <td>{{ client.nom }}</td>
+        <td>{{ client.prenomOuRaisonSociale }}</td>
+        <td>{{ client.email }}</td>
+        <td>{{ client.telephone }}</td>
+        <td>{{ client.adresse }}</td>
+        <td class="actions-cell">
+          <button class="btn btn-sm btn-warning" (click)="onEdit(client)">Modifier</button>
+          <button class="btn btn-sm btn-danger" (click)="onDelete(client.id)">Supprimer</button>
+        </td>
+      </tr>
+      <tr *ngIf="clients.length === 0">
+        <td colspan="7" class="text-center">Aucun client trouvé.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>
