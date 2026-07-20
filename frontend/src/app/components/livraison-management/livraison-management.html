@@ -1,0 +1,119 @@
+<div class="container">
+
+  <h2>Gestion des Livraisons</h2>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Formulaire d'ajout / modification -->
+  <form (ngSubmit)="onSubmit()" #livraisonForm="ngForm" class="livraison-form">
+    <h3>{{ isEditMode ? 'Modifier la livraison' : 'Ajouter une livraison' }}</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="client">Client</label>
+        <select id="client" name="client" class="form-control"
+                [(ngModel)]="selectedLivraison.clientId" required>
+          <option [value]="0" disabled>-- Sélectionner un client --</option>
+          <option *ngFor="let client of clients" [value]="client.id">
+            {{ client.nom }} {{ client.prenomOuRaisonSociale }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="libelle">Libellé</label>
+        <input type="text" id="libelle" name="libelle" class="form-control"
+               [(ngModel)]="selectedLivraison.libelle" required maxlength="100"
+               placeholder="Domicile, Bureau...">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="rue">Rue</label>
+        <input type="text" id="rue" name="rue" class="form-control"
+               [(ngModel)]="selectedLivraison.rue" required maxlength="150">
+      </div>
+
+      <div class="form-group">
+        <label for="ville">Ville</label>
+        <input type="text" id="ville" name="ville" class="form-control"
+               [(ngModel)]="selectedLivraison.ville" required maxlength="150">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="codePostal">Code postal</label>
+        <input type="text" id="codePostal" name="codePostal" class="form-control"
+               [(ngModel)]="selectedLivraison.codePostal" required maxlength="20">
+      </div>
+
+      <div class="form-group">
+        <label for="pays">Pays</label>
+        <input type="text" id="pays" name="pays" class="form-control"
+               [(ngModel)]="selectedLivraison.pays" maxlength="100">
+      </div>
+    </div>
+
+    <div class="form-group form-check">
+      <label>
+        <input type="checkbox" name="estPrincipale"
+               [(ngModel)]="selectedLivraison.estPrincipale">
+        Adresse principale
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="livraisonForm.invalid">
+        {{ isEditMode ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Annuler</button>
+    </div>
+  </form>
+
+  <hr>
+
+  <!-- Liste des livraisons -->
+  <h3>Liste des livraisons</h3>
+  <table class="livraison-table">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Client</th>
+        <th>Libellé</th>
+        <th>Rue</th>
+        <th>Ville</th>
+        <th>Code postal</th>
+        <th>Pays</th>
+        <th>Principale</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let livraison of livraisons">
+        <td>{{ livraison.id }}</td>
+        <td>{{ livraison.client?.nom }} {{ livraison.client?.prenomOuRaisonSociale }}</td>
+        <td>{{ livraison.libelle }}</td>
+        <td>{{ livraison.rue }}</td>
+        <td>{{ livraison.ville }}</td>
+        <td>{{ livraison.codePostal }}</td>
+        <td>{{ livraison.pays }}</td>
+        <td>
+          <span class="badge" [ngClass]="livraison.estPrincipale ? 'badge-success' : 'badge-neutral'">
+            {{ livraison.estPrincipale ? 'Oui' : 'Non' }}
+          </span>
+        </td>
+        <td class="actions-cell">
+          <button class="btn btn-sm btn-warning" (click)="onEdit(livraison)">Modifier</button>
+          <button class="btn btn-sm btn-danger" (click)="onDelete(livraison.id)">Supprimer</button>
+        </td>
+      </tr>
+      <tr *ngIf="livraisons.length === 0">
+        <td colspan="9" class="text-center">Aucune livraison trouvée.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>

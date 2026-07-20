@@ -31,7 +31,11 @@ export class ProductManagementComponent implements OnInit {
   loadProducts(): void {
     this.productService.getAllProducts().subscribe({
       next: (data) => {
-        this.products = data;
+console.log(data);
+
+
+this.products = data;
+
         this.cdr.detectChanges();
       },
       error: () => {
@@ -71,10 +75,12 @@ export class ProductManagementComponent implements OnInit {
     } else {
       this.productService.createProduct(this.selectedProduct).subscribe({
         next: () => {
+          
           this.successMessage = 'Produit ajouté avec succès.';
           this.loadProducts();
           this.onAddNew();
           this.cdr.detectChanges();
+          
         },
         error: () => {
           this.errorMessage = 'Erreur lors de la création du produit.';
@@ -83,7 +89,11 @@ export class ProductManagementComponent implements OnInit {
       });
     }
   }
-
+isFirstOccurrence(product: Product): boolean {
+  return this.products.findIndex(
+    p => p.nomProduit === product.nomProduit
+  ) === this.products.indexOf(product);
+}
   onDelete(id?: number): void {
     if (!id) return;
     if (!confirm('Voulez-vous vraiment supprimer ce produit ?')) return;

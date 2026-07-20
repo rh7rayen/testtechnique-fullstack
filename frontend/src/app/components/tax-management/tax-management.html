@@ -1,0 +1,91 @@
+<div class="container">
+
+  <h2>Gestion des Taxes</h2>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <form (ngSubmit)="onSubmit()" #taxForm="ngForm" class="tax-form">
+    <h3>{{ isEditMode ? 'Modifier la taxe' : 'Ajouter une taxe' }}</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="libelle">Libellé</label>
+        <input type="text" id="libelle" name="libelle" class="form-control"
+               [(ngModel)]="selectedTax.libelle" required maxlength="100"
+               placeholder="TVA 19%, Éco-taxe...">
+      </div>
+
+      <div class="form-group">
+        <label for="type">Type</label>
+        <select id="type" name="type" class="form-control"
+                [(ngModel)]="selectedTax.type" required>
+          <option *ngFor="let option of typeOptions" [ngValue]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="valeur">
+          Valeur {{ selectedTax.type === 0 ? '(%)' : '(montant fixe)' }}
+        </label>
+        <input type="number" id="valeur" name="valeur" class="form-control"
+               [(ngModel)]="selectedTax.valeur" required min="0" step="0.01">
+      </div>
+
+      <div class="form-group form-check">
+        <label>
+          <input type="checkbox" name="etat" [(ngModel)]="selectedTax.etat">
+          Taxe active
+        </label>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="taxForm.invalid">
+        {{ isEditMode ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Annuler</button>
+    </div>
+  </form>
+
+  <hr>
+
+  <h3>Liste des taxes</h3>
+  <table class="tax-table">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Libellé</th>
+        <th>Type</th>
+        <th>Valeur</th>
+        <th>État</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let tax of taxes">
+        <td>{{ tax.id }}</td>
+        <td>{{ tax.libelle }}</td>
+        <td>{{ getTypeLabel(tax.type) }}</td>
+        <td>{{ tax.valeur }}{{ tax.type === 0 ? ' %' : ' €' }}</td>
+        <td>
+          <span class="badge" [ngClass]="tax.etat ? 'badge-success' : 'badge-neutral'">
+            {{ tax.etat ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+        <td class="actions-cell">
+          <button class="btn btn-sm btn-warning" (click)="onEdit(tax)">Modifier</button>
+          <button class="btn btn-sm btn-danger" (click)="onDelete(tax.id)">Supprimer</button>
+        </td>
+      </tr>
+      <tr *ngIf="taxes.length === 0">
+        <td colspan="6" class="text-center">Aucune taxe trouvée.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>

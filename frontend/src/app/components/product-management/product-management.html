@@ -67,18 +67,20 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let product of products">
-        <td>{{ product.id }}</td>
-        <td>{{ product.reference }}</td>
-        <td>{{ product.nomProduit }}</td>
-        <td>{{ product.description }}</td>
-        <td>{{ product.prixUnitaireHT | number:'1.2-2' }} €</td>
-        <td>{{ product.quantiteEnStock }}</td>
-        <td class="actions-cell">
-          <button class="btn btn-sm btn-warning" (click)="onEdit(product)">Modifier</button>
-          <button class="btn btn-sm btn-danger" (click)="onDelete(product.id)">Supprimer</button>
-        </td>
-      </tr>
+     <tr *ngFor="let product of products">
+  <ng-container *ngIf="isFirstOccurrence(product)">
+    <td>{{ product.id }}</td>
+    <td>{{ product.reference }}</td>
+    <td>{{ product.nomProduit }}</td>
+    <td>{{ product.description }}</td>
+    <td>{{ product.prixUnitaireHT | number:'1.2-2' }} €</td>
+    <td>{{ product.quantiteEnStock }}</td>
+    <td class="actions-cell">
+      <button class="btn btn-sm btn-warning" (click)="onEdit(product)">Modifier</button>
+      <button class="btn btn-sm btn-danger" (click)="onDelete(product.id)">Supprimer</button>
+    </td>
+  </ng-container>
+</tr>
       <tr *ngIf="products.length === 0">
         <td colspan="7" class="text-center">Aucun produit trouvé.</td>
       </tr>
