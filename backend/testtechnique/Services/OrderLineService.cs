@@ -36,16 +36,6 @@ namespace testtechnique.Services
             _context.OrderLines.Remove(line);
             await _context.SaveChangesAsync();
 
-            var remainingLines = await _context.OrderLines
-                .Where(ol => ol.OrderId == line.OrderId)
-                .ToListAsync();
-
-            decimal totalHT = remainingLines.Sum(l => l.TotalLigne);
-
-            line.Order.TotalHT = totalHT;
-            line.Order.TotalTTC = totalHT * 1.19m;
-
-            await _context.SaveChangesAsync();
             return true;
         }
     }

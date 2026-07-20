@@ -38,5 +38,6 @@ namespace testtechnique.Models
         public Client Client { get; set; } = null!;
 
         public ICollection<OrderLine> OrderLines { get; set; } = new List<OrderLine>();
+        public ICollection<OrderDiscount> OrderDiscounts { get; set; } = new List<OrderDiscount>();
     }
 }

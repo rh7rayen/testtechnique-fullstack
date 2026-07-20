@@ -15,7 +15,9 @@ namespace testtechnique.Services
 
         public async Task<IEnumerable<Product>> GetAllProductsAsync()
         {
-            return await _context.Products.ToListAsync();
+            return await _context.Products
+      .OrderByDescending(p => p.PrixUnitaireHT)
+      .ToListAsync();
         }
 
         public async Task<Product?> GetProductByIdAsync(int id)

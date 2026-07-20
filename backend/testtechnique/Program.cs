@@ -11,12 +11,17 @@ builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<OrderLineService>();
+builder.Services.AddScoped<LivraisonService>();
+builder.Services.AddScoped<TaxService>();
+builder.Services.AddScoped<DiscountService>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler =
             System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+        options.JsonSerializerOptions.PropertyNamingPolicy =
+            System.Text.Json.JsonNamingPolicy.CamelCase;
     });
 
 builder.Services.AddCors(options =>
@@ -35,4 +40,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();// test 
+app.Run();

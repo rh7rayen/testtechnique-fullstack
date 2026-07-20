@@ -62,6 +62,82 @@ namespace testtechnique.Migrations
                     b.ToTable("Clients");
                 });
 
+            modelBuilder.Entity("testtechnique.Models.Discount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Etat")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Libelle")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Valeur")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Discounts");
+                });
+
+            modelBuilder.Entity("testtechnique.Models.Livraison", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CodePostal")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("EstPrincipale")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Libelle")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Pays")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Rue")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Ville")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.ToTable("Livraisons");
+                });
+
             modelBuilder.Entity("testtechnique.Models.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -99,6 +175,29 @@ namespace testtechnique.Migrations
                     b.ToTable("Orders");
                 });
 
+            modelBuilder.Entity("testtechnique.Models.OrderDiscount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DiscountId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DiscountId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderDiscounts");
+                });
+
             modelBuilder.Entity("testtechnique.Models.OrderLine", b =>
                 {
                     b.Property<int>("Id")
@@ -129,6 +228,29 @@ namespace testtechnique.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("OrderLines");
+                });
+
+            modelBuilder.Entity("testtechnique.Models.OrderTax", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TaxId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("TaxId");
+
+                    b.ToTable("OrderTaxes");
                 });
 
             modelBuilder.Entity("testtechnique.Models.Product", b =>
@@ -168,6 +290,44 @@ namespace testtechnique.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("testtechnique.Models.Tax", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Etat")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Libelle")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Valeur")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Taxes", "dbo");
+                });
+
+            modelBuilder.Entity("testtechnique.Models.Livraison", b =>
+                {
+                    b.HasOne("testtechnique.Models.Client", "Client")
+                        .WithMany("Livraisons")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+                });
+
             modelBuilder.Entity("testtechnique.Models.Order", b =>
                 {
                     b.HasOne("testtechnique.Models.Client", "Client")
@@ -177,6 +337,25 @@ namespace testtechnique.Migrations
                         .IsRequired();
 
                     b.Navigation("Client");
+                });
+
+            modelBuilder.Entity("testtechnique.Models.OrderDiscount", b =>
+                {
+                    b.HasOne("testtechnique.Models.Discount", "Discount")
+                        .WithMany("OrderDiscounts")
+                        .HasForeignKey("DiscountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("testtechnique.Models.Order", "Order")
+                        .WithMany("OrderDiscounts")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Discount");
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("testtechnique.Models.OrderLine", b =>
@@ -198,19 +377,52 @@ namespace testtechnique.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("testtechnique.Models.OrderTax", b =>
+                {
+                    b.HasOne("testtechnique.Models.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("testtechnique.Models.Tax", "Tax")
+                        .WithMany("OrderTaxes")
+                        .HasForeignKey("TaxId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Tax");
+                });
+
             modelBuilder.Entity("testtechnique.Models.Client", b =>
                 {
+                    b.Navigation("Livraisons");
+
                     b.Navigation("Orders");
+                });
+
+            modelBuilder.Entity("testtechnique.Models.Discount", b =>
+                {
+                    b.Navigation("OrderDiscounts");
                 });
 
             modelBuilder.Entity("testtechnique.Models.Order", b =>
                 {
+                    b.Navigation("OrderDiscounts");
+
                     b.Navigation("OrderLines");
                 });
 
             modelBuilder.Entity("testtechnique.Models.Product", b =>
                 {
                     b.Navigation("OrderLines");
+                });
+
+            modelBuilder.Entity("testtechnique.Models.Tax", b =>
+                {
+                    b.Navigation("OrderTaxes");
                 });
 #pragma warning restore 612, 618
         }

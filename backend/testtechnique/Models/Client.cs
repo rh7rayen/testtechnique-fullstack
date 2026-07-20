@@ -30,5 +30,6 @@ namespace testtechnique.Models
         public DateTime DateCreation { get; set; } = DateTime.UtcNow;
 
         public ICollection<Order> Orders { get; set; } = new List<Order>();
+        public ICollection<Livraison> Livraisons { get; set; } = new List<Livraison>();
     }
 }
